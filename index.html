@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mise à jour système</title>
+  <style>
+    html,body{height:100%;margin:0;background:#000;color:#fff;font-family:system-ui,Segoe UI,Roboto,Arial}
+    .wrap{height:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
+    .box{max-width:680px}
+    .big{font-size:28px;letter-spacing:.2px;margin:0 0 8px}
+    .sub{opacity:.8;margin:0 0 18px}
+    .bar{height:10px;background:#222;border-radius:999px;overflow:hidden;margin:18px 0 8px}
+    .fill{height:100%;width:0%;background:#fff;border-radius:999px;transition:width .25s linear}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;opacity:.85}
+    .hint{opacity:.55;font-size:12px;margin-top:22px}
+    button{margin-top:18px;background:#111;color:#fff;border:1px solid #333;border-radius:10px;padding:10px 14px;cursor:pointer}
+    button:hover{background:#161616}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="box">
+      <p class="big" id="title">Installation des mises à jour…</p>
+      <p class="sub" id="subtitle">Veuillez garder votre ordinateur allumé.</p>
+
+      <div class="bar"><div class="fill" id="fill"></div></div>
+      <div class="mono">
+        <span id="pct">0</span>% — Arrêt dans <span id="sec">10</span> s
+      </div>
+
+      <button id="fs">Passer en plein écran (optionnel)</button>
+      <div class="hint">Astuce : touche Échap pour quitter le plein écran.</div>
+    </div>
+  </div>
+
+  <script>
+    const fill = document.getElementById("fill");
+    const pct = document.getElementById("pct");
+    const sec = document.getElementById("sec");
+    const title = document.getElementById("title");
+    const subtitle = document.getElementById("subtitle");
+    const fsBtn = document.getElementById("fs");
+
+    fsBtn.addEventListener("click", async () => {
+      try { await document.documentElement.requestFullscreen(); } catch(e) {}
+    });
+
+    let total = 10;         // durée en secondes
+    let remaining = total;
+    let p = 0;
+
+    const t = setInterval(() => {
+      remaining--;
+      p = Math.min(100, Math.round(((total - remaining) / total) * 100));
+      fill.style.width = p + "%";
+      pct.textContent = p;
+      sec.textContent = Math.max(0, remaining);
+
+      if (remaining <= 0) {
+        clearInterval(t);
+        // "fake shutdown" : écran noir + message
+        title.textContent = "Arrêt en cours…";
+        subtitle.textContent = "Ne fermez pas cette fenêtre.";
+        document.body.innerHTML = `
+          <div style="height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#000;color:#fff;font-family:system-ui;text-align:center;padding:24px">
+            <div style="font-size:42px;margin-bottom:10px">⬤</div>
+            <div style="font-size:26px;margin-bottom:8px">Arrêt en cours…</div>
+            <div style="opacity:.7">Cette page ne peut pas éteindre l’ordinateur. (Blague 👀)</div>
+          </div>`;
+      }
+    }, 1000);
+  </script>
+</body>
+</html>
